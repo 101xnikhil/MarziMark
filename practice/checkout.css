@@ -1,0 +1,24 @@
+:root { color-scheme: light; color: #202b44; background: #f1eee4; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 36px, 470px); margin: clamp(24px, 8vh, 80px) auto; padding: clamp(20px, 5vw, 36px); background: #fbf8ef; box-shadow: 0 1px 2px #45381a20; }
+header, .line { display: flex; align-items: center; gap: 9px; }
+header { padding-bottom: 16px; border-bottom: 3px double; font-size: 21px; letter-spacing: -1px; }
+h1 { margin: 26px 0 10px; font: 500 clamp(34px, 6vw, 43px)/1.02 Baskerville, Georgia, serif; letter-spacing: -1.5px; }
+.intro { margin: 0 0 25px; color: #51595b; font-size: 14px; }
+.line { justify-content: space-between; border-top: 1px solid; }
+.product { padding-top: 14px; }
+h2 { margin: 0; font-size: 15px; }
+.line > :last-child, .time { font: 13px/1.4 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+fieldset { margin: 17px 0; padding: 0; border: 0; }
+legend { margin-bottom: 5px; padding: 0; font-size: 13px; font-weight: 600; }
+.option + .option { margin-top: 7px; }
+label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 14px; }
+input { margin: 0; accent-color: #263f88; }
+input:focus-visible { outline: 2px solid #263f88; outline-offset: 2px; }
+.total { padding: 12px 0; border-top-style: dashed; font-weight: bold; }
+.total output { font-weight: bold; font-size: 17px; }
+.offer { border-top: 1px solid #ccc8b9; font-size: 14px; }
+.offer p { margin: 14px 0 2px; }
+.time { display: flex; justify-content: space-between; margin: 7px 0 0; color: #555e60; font-size: 12px; }
+footer { margin-top: 24px; padding-top: 11px; border-top: 1px dashed #bab5a5; color: #555e60; font: italic 15px/1.4 Baskerville, Georgia, serif; }

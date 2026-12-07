@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MarziMark · Page report</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+  </head>
+  <body data-state="loading">
+    <header class="masthead">
+      <img src="icons/128.png" width="32" height="32" alt="">
+      <strong>MarziMark</strong>
+      <span id="version"></span>
+    </header>
+    <main>
+      <div class="report-line">
+        <span>Page report</span>
+        <span id="site">Current tab</span>
+      </div>
+      <section id="summary" aria-live="polite" aria-atomic="true">
+        <div class="summary-copy">
+          <h1 id="status">Checking this page…</h1>
+          <p id="help" hidden></p>
+        </div>
+        <div class="illustration" aria-hidden="true">
+          <div class="receipt-shadow"></div>
+          <div class="receipt">
+            <i class="receipt-mark"></i>
+            <div class="receipt-items"><i></i><i></i><i></i></div>
+            <div class="receipt-bottom"></div>
+          </div>
+          <i class="pencil"></i>
+        </div>
+      </section>
+      <section id="breakdown" aria-label="Findings by category" hidden></section>
+      <div class="actions">
+        <button type="button" id="scan" disabled><span>Scan again</span><i class="refresh" aria-hidden="true"></i></button>
+        <a id="practice" href="practice/checkout.html" target="_blank" rel="noopener" hidden>Try a practice checkout <i class="outbound" aria-hidden="true"></i></a>
+      </div>
+    </main>
+    <footer><span lang="hi-Latn">Har click, <em>aapki marzi.</em></span><i class="barcode" aria-hidden="true"></i></footer>
+  </body>
+</html>

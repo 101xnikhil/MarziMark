@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "MarziMark",
+  "version": "1.1.0",
+  "description": "See preselected paid options, pressure wording, purchase deadlines, and countdowns that gain time after refresh.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "MarziMark page report",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "permissions": ["activeTab", "scripting"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*/practice/checkout.html"],
+      "js": ["rules.js", "detector.js"],
+      "css": ["warnings.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

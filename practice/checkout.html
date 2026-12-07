@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Practice checkout · MarziMark</title>
+    <link rel="stylesheet" href="checkout.css">
+    <script src="checkout.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header><img src="../icons/48.png" width="29" height="29" alt=""><b>MarziMark</b></header>
+      <h1>Practice checkout</h1>
+      <p class="intro">Try unticking gift wrap. Its note disappears and the total drops by ₹49. Open MarziMark in your toolbar to see the page report.</p>
+      <section class="order" aria-label="Practice order">
+        <div class="line product"><h2>Wireless headphones</h2><span>₹1,999</span></div>
+        <fieldset>
+          <legend>Extras</legend>
+          <div class="option"><label for="giftwrap"><input id="giftwrap" type="checkbox" checked> Add gift wrap for ₹49</label></div>
+          <div class="option"><label for="protection"><input id="protection" type="checkbox"> Add product protection for ₹299</label></div>
+        </fieldset>
+        <div class="line total"><span>Total</span><output id="order-total" for="giftwrap protection">₹2,048</output></div>
+        <div class="offer">
+          <p>Order within 1 hour to keep this price.</p>
+          <div class="time">Time remaining <span id="offer-seconds" role="timer">1:00:00</span></div>
+        </div>
+      </section>
+      <footer>Practice only. No payment is taken.</footer>
+    </main>
+  </body>
+</html>
