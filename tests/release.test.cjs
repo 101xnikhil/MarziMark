@@ -9,6 +9,12 @@ const root = join(__dirname, "..");
 const manifest = require("../manifest.json");
 const project = require("../package.json");
 
+test("the extension requests only on-demand access to the active tab", () => {
+  assert.deepEqual(manifest.permissions.toSorted(), ["activeTab", "scripting"]);
+  assert.deepEqual(manifest.host_permissions ?? [], []);
+  assert.deepEqual(manifest.content_scripts ?? [], []);
+});
+
 test("release is reproducible and contains all runtime files and correctly sized icons", () => {
   const archive = join(root, "dist", "MarziMark-" + manifest.version + ".zip");
   const build = () => execFileSync("python3", ["scripts/package.py"], { cwd: root });

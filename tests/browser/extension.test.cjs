@@ -71,8 +71,22 @@ async function countNotes(expected) {
   await shop.waitForFunction(({ note, expected }) => document.querySelectorAll(note).length === expected, { note, expected });
 }
 
+async function clickToolbar() {
+  await browserSession.send("Extensions.triggerAction", { id: extensionId, targetId: shopTarget });
+  try {
+    await controls.waitForFunction(() => chrome.extension.getViews({ type: "popup" })
+      .some(view => ["report", "unavailable"].includes(view.document.body?.dataset.state)));
+    return await controls.evaluate(() => chrome.extension.getViews({ type: "popup" })[0]
+      .document.querySelector("#status").textContent);
+  } finally {
+    await controls.evaluate(() => chrome.extension.getViews({ type: "popup" }).forEach(view => view.close()));
+    await controls.waitForFunction(() => chrome.extension.getViews({ type: "popup" }).length === 0);
+  }
+}
+
 async function go(page = "/") {
   await shop.goto(base + page);
+  await clickToolbar();
 }
 
 async function scanReport() {
@@ -89,23 +103,12 @@ async function scanReport() {
 test("toolbar starts the detector on an already-open checkout and preserves the page", async () => {
   await shop.locator("#protection").evaluate(box => { box.dataset.visit = "before-install"; });
   await countNotes(0);
-  await browserSession.send("Extensions.triggerAction", { id: extensionId, targetId: shopTarget });
-  try {
-    await controls.waitForFunction(() => {
-      const [view] = chrome.extension.getViews({ type: "popup" });
-      return view && !view.document.querySelector("#scan")?.disabled && view.document.querySelector("#status");
-    });
-    const status = await controls.evaluate(() => chrome.extension.getViews({ type: "popup" })[0]
-      .document.querySelector("#status").textContent);
-    assert.equal(status, "2 signals found");
-    await countNotes(2);
-    assert.equal(await shop.locator("#protection").getAttribute("data-visit"), "before-install");
-    assert.equal(await shop.locator(note).first().evaluate(el => getComputedStyle(el).display), "inline-flex");
-    assert.equal(await scanReport(), "2 signals found");
-    await countNotes(2);
-  } finally {
-    await controls.evaluate(() => chrome.extension.getViews({ type: "popup" }).forEach(view => view.close()));
-  }
+  assert.equal(await clickToolbar(), "2 signals found");
+  await countNotes(2);
+  assert.equal(await shop.locator("#protection").getAttribute("data-visit"), "before-install");
+  assert.equal(await shop.locator(note).first().evaluate(el => getComputedStyle(el).display), "inline-flex");
+  assert.equal(await scanReport(), "2 signals found");
+  await countNotes(2);
 });
 
 test("practice checkout gets two inline signals while keeping the original choices intact", async () => {
@@ -126,6 +129,8 @@ test("practice checkout gets two inline signals while keeping the original choic
   await shop.locator("#giftwrap").check();
   await countNotes(2);
   await shop.reload();
+  await countNotes(0);
+  assert.equal(await clickToolbar(), "2 signals found");
   await countNotes(2);
   assert.equal(await scanReport(), "2 signals found");
 });
@@ -137,8 +142,7 @@ test("overlapping script starts keep a single set of warnings and listeners", as
   try {
     const counts = await controls.evaluate(async () => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      const [assets] = chrome.runtime.getManifest().content_scripts;
-      const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: assets.js });
+      const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["rules.js", "detector.js"] });
       return Object.fromEntries(Object.entries(injection.result.groups).map(([kind, group]) => [kind, group.count]));
     });
     assert.deepEqual(counts, { paid: 1, pressure: 0, deadline: 1, timer: 0 });
@@ -212,6 +216,7 @@ test("HTTPS checkout ignores crossed-out prices and hidden offers, then detects 
     body: '<style>.old { display: none }</style><main><label><input type="checkbox" checked>Free wrap <del>₹19</del><span class="old">₹10</span></label><p>Checkout <span class="old">Order within 2 mins</span></p></main>'
   }));
   await shop.goto(address);
+  assert.equal(await clickToolbar(), "No signals found");
   assert.equal(await scanReport(), "No signals found");
   await countNotes(0);
   await shop.locator("label span").evaluate(span => span.classList.remove("old"));
@@ -251,11 +256,13 @@ test("increased countdown is reported on reload and cleared on fresh navigation"
   await go("/timer");
   await shop.locator("#offer").evaluate(timer => { timer.textContent = "00:35"; });
   await shop.reload();
+  assert.equal(await clickToolbar(), "1 signal found");
   await countNotes(1);
   assert.match(await shop.locator(note).textContent(), /Gained 25 seconds/);
   assert.equal(await scanReport(), "1 signal found");
   assert.equal(await controls.locator(".timer .count").textContent(), "1");
   await shop.reload();
+  assert.equal(await clickToolbar(), "No signals found");
   await countNotes(0);
   assert.equal(await scanReport(), "No signals found");
   await go("/timer?product=2");
@@ -270,6 +277,7 @@ test("malformed and unavailable timer storage leave other checks operational", a
     window.addEventListener("pagehide", () => sessionStorage.setItem("marzimark:countdowns:v1", "{broken"));
   });
   await shop.reload();
+  assert.equal(await clickToolbar(), "2 signals found");
   await countNotes(2);
   assert.equal(await scanReport(), "2 signals found");
 
@@ -281,6 +289,7 @@ test("malformed and unavailable timer storage leave other checks operational", a
   }));
   await shop.goto(restricted);
   await shop.reload();
+  assert.equal(await clickToolbar(), "1 signal found");
   await countNotes(1);
   assert.equal(await scanReport(), "1 signal found");
 });
@@ -291,9 +300,11 @@ test("ambiguous anonymous timers and a baseline from another SPA route are ignor
     main.innerHTML = '<span role="timer">1</span><span role="timer">2</span>';
   });
   await shop.reload();
+  assert.equal(await clickToolbar(), "No signals found");
   assert.equal(await scanReport(), "No signals found");
   await shop.locator("#offer").evaluate(timer => { timer.textContent = "1"; });
   await shop.reload();
+  assert.equal(await clickToolbar(), "1 signal found");
   await countNotes(1);
   await shop.evaluate(() => {
     history.pushState({}, "", "/timer?other-product");
@@ -321,6 +332,7 @@ test("the toolbar opens the configured popup and shows the active checkout", asy
 
 test("a restricted browser page offers recovery and the next web page scans normally", async () => {
   await shop.goto("chrome://version/");
+  assert.equal(await clickToolbar(), "Open a shopping page");
   assert.equal(await scanReport(), "Open a shopping page");
   assert.ok(await controls.locator("#help").isVisible());
   assert.ok(await controls.locator("#practice").isVisible());
@@ -334,6 +346,7 @@ test("a restricted browser page offers recovery and the next web page scans norm
 
 test("the protected-page action opens a local practice checkout with a working report", async () => {
   await shop.goto("chrome://version/");
+  assert.equal(await clickToolbar(), "Open a shopping page");
   assert.equal(await scanReport(), "Open a shopping page");
   const opened = context.waitForEvent("page");
   await controls.locator("#practice").click();

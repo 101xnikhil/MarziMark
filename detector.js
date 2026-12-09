@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   if (!["text/html", "application/xhtml+xml"].includes(document.contentType)) return { unsupported: true };
-  // Static injection and a toolbar click can reach the same isolated world.
+  // Overlapping toolbar scans share a single detector in this document.
   if (globalThis.marziMarkReport) return globalThis.marziMarkReport();
 
   const rules = globalThis.MarziMarkRules;

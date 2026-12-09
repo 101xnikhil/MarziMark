@@ -109,13 +109,12 @@ async function scanTab(tab) {
     const reply = await chrome.tabs.sendMessage(tab.id, { type: "check-status" }, { frameId: 0 });
     if (reply?.active) return reply;
   } catch (error) {
-    // Tabs opened before installation have no message listener.
+    // The first scan of each document starts the detector below.
     if (!/receiving end does not exist|could not establish connection|message (?:port|channel) closed/i.test(error.message)) throw error;
   }
 
   const target = { tabId: tab.id, frameIds: [0] };
-  const [assets] = manifest.content_scripts;
-  const [injection] = await chrome.scripting.executeScript({ target, files: assets.js });
+  const [injection] = await chrome.scripting.executeScript({ target, files: ["rules.js", "detector.js"] });
   if (injection?.result?.unsupported) {
     throw new ScanError("HTML page needed", "Open the shop’s checkout page to check its options and offers.", true);
   }
@@ -124,7 +123,7 @@ async function scanTab(tab) {
   }
   // Keep the stylesheet on the same document if the tab navigates during startup.
   const styleTarget = injection.documentId ? { tabId: tab.id, documentIds: [injection.documentId] } : target;
-  await chrome.scripting.insertCSS({ target: styleTarget, files: assets.css });
+  await chrome.scripting.insertCSS({ target: styleTarget, files: ["warnings.css"] });
   return injection.result;
 }
 

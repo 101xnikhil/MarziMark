@@ -18,9 +18,7 @@ def build():
     assets.update({"practice/checkout.html", "practice/checkout.css", "practice/checkout.js"})
     assets.update(manifest["icons"].values())
     assets.update(action["default_icon"].values())
-    for script in manifest["content_scripts"]:
-        assets.update(script["js"])
-        assets.update(script["css"])
+    assets.update({"rules.js", "detector.js", "warnings.css"})
 
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
