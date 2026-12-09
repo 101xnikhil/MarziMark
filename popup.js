@@ -148,10 +148,11 @@ async function showStatus() {
     } else {
       statusLine.textContent = "No signals found";
     }
-    help.textContent = total ? "Open a marked row to see what the page says." : "None of the four checks matched this page.";
+    help.textContent = total ? "Click a row with a count to read the matching text." : "None of the four checks matched this page.";
     help.hidden = false;
     breakdown.replaceChildren(...rows);
     breakdown.hidden = false;
+    practice.hidden = tab.url === practiceUrl;
     document.body.dataset.state = "report";
   } catch (error) {
     const failure = explainFailure(error);
@@ -162,7 +163,7 @@ async function showStatus() {
     breakdown.hidden = true;
     document.body.dataset.state = "unavailable";
     scan.hidden = failure.offerPractice;
-    practice.hidden = !failure.offerPractice;
+    practice.hidden = false;
   } finally {
     scan.disabled = false;
     scan.firstElementChild.textContent = "Scan again";

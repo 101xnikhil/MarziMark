@@ -1,20 +1,31 @@
 # MarziMark
 
-MarziMark flags checkout choices worth a second look. It places a short note beside a match. Open the toolbar popup to see counts, expand a category for examples, or scan the current page again.
+MarziMark is a Chrome extension that helps you spot paid extras and time pressure before you place an order. Click it on a checkout to see notes beside the choices worth a second look.
 
-## Install the release
+## Install in Chrome
 
-1. Download [MarziMark-1.2.0.zip](https://github.com/101xnikhil/MarziMark/releases/download/v1.2.0/MarziMark-1.2.0.zip) and extract it into a folder you intend to keep.
-2. Open `chrome://extensions` in desktop Chrome, turn on **Developer mode**, and choose **Load unpacked**.
-3. Select the extracted folder containing `manifest.json`. Click MarziMark on a shopping tab to scan it, including one opened before installation.
+Use Chrome on a **computer**.
 
-To update an unpacked installation, extract the new release into the folder Chrome already uses and click **Reload** on the MarziMark card in `chrome://extensions`. The popup displays the installed version.
+1. **Download and unzip.** [Download MarziMark for Chrome (.zip)](https://github.com/101xnikhil/MarziMark/releases/download/v1.3.0/MarziMark-1.3.0.zip). On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click it. Keep the extracted folder somewhere permanent.
+2. **Open Chrome’s extensions page.** Type `chrome://extensions` into the address bar and press Enter. Turn on **Developer mode** at the top right.
+3. **Choose the folder.** Click **Load unpacked** at the top left and select the extracted folder containing `manifest.json`. Chrome opens a practice checkout when installation succeeds.
 
-## Try it
+![Chrome’s extensions page with Developer mode on at the top right and Load unpacked at the top left](docs/chrome-install.png)
 
-Open MarziMark on a Chrome settings tab and choose **Try a practice checkout**. The sample opens in a new tab and works offline. It starts with two notes, one beside the preselected gift wrap and one beside the purchase deadline. Untick gift wrap to reduce the total by ₹49, then open the toolbar report again to see the remaining finding. On a shopping site, open a marked row in the report to read the matching page text.
+## Use it on a checkout
 
-For development, you can serve the same checkout with `python3 -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/practice/checkout.html`, or open the HTML file directly with Chrome’s extension file access enabled.
+Open a shopping checkout before choosing extras. Click Chrome’s **Extensions** menu (the puzzle piece), then **MarziMark**. Click a row with a count to read the matching text. Pin MarziMark in that menu to scan your next checkout with one click.
+
+In the practice checkout, untick gift wrap to see its note disappear and the total drop by ₹49. Choose **Try the demo** in the popup to return to it later. [Preview the practice checkout](docs/practice-checkout.png)
+
+<details>
+<summary>Updating an existing installation or fixing a folder error</summary>
+
+To update, extract the new ZIP into the folder Chrome already uses. Open `chrome://extensions` and click the reload icon on the MarziMark card. The popup shows the installed version.
+
+If Chrome says the manifest is missing, open the extracted folder. If there is a second folder inside it, choose the one that directly contains `manifest.json`. Keep that folder in place for as long as you use the extension.
+
+</details>
 
 ## What the detector recognizes
 
@@ -31,6 +42,8 @@ Clicking the toolbar button gives MarziMark temporary access to the active tab. 
 
 Analysis and popup messages stay in the browser. The extension uses no server, analytics, third-party runtime code, or persistent activity log. To compare timers across a reload, it uses one entry in the site's tab-scoped `sessionStorage`, containing a numeric page fingerprint, timer identifiers, and second counts. The site can access this entry. If storage is unavailable, the other checks continue. The extension never submits a form or changes a checkout selection.
 
+[Read the privacy policy](docs/PRIVACY.md).
+
 ## Test and build
 
 Use Node.js 22 or newer and Python 3.8 or newer. Install the development tools once.
@@ -41,5 +54,7 @@ npx playwright-core install --no-shell chromium
 ```
 
 Run the complete suite with `npm test`. For a narrower run, use `npm run test:unit` for rule and archive checks or `npm run test:browser` for end-to-end tests. The browser suite starts a loopback-only checkout server, builds and extracts the ZIP, then loads that exact release into a temporary Chrome for Testing profile. To use an existing compatible Chromium build, set `CHROMIUM_EXECUTABLE_PATH` to its executable.
+
+To run the practice page locally, serve the project with `python3 -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/practice/checkout.html`.
 
 Run `npm run build` to produce the versioned ZIP in `dist/`. The build uses Python's standard library and packages the runtime files, icons, and offline practice checkout. The test suite and development dependencies stay outside the archive.

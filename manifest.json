@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "MarziMark",
-  "version": "1.2.0",
-  "description": "See preselected paid options, pressure wording, purchase deadlines, and countdowns that gain time after refresh.",
+  "version": "1.3.0",
+  "description": "Spot preselected paid extras, pressure wording, purchase deadlines, and countdowns that gain time after a reload.",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -17,6 +17,7 @@
       "32": "icons/32.png"
     }
   },
+  "background": { "service_worker": "background.js" },
   "permissions": ["activeTab", "scripting"],
   "minimum_chrome_version": "102"
 }

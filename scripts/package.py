@@ -14,7 +14,7 @@ def build():
     if manifest["version"] != project["version"]:
         raise ValueError("Extension and package versions must match")
     action = manifest["action"]
-    assets = {"manifest.json", action["default_popup"], "popup.js", "popup.css"}
+    assets = {"manifest.json", manifest["background"]["service_worker"], action["default_popup"], "popup.js", "popup.css"}
     assets.update({"practice/checkout.html", "practice/checkout.css", "practice/checkout.js"})
     assets.update(manifest["icons"].values())
     assets.update(action["default_icon"].values())

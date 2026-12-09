@@ -28,7 +28,7 @@ test("release is reproducible and contains all runtime files and correctly sized
   const entries = execFileSync("python3", ["-c",
     "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print('\\n'.join(z.namelist()))", archive],
     { encoding: "utf8" }).trim().split("\n");
-  const expected = ["manifest.json", "popup.html", "popup.css", "popup.js", "warnings.css", "rules.js", "detector.js",
+  const expected = ["manifest.json", "background.js", "popup.html", "popup.css", "popup.js", "warnings.css", "rules.js", "detector.js",
     "practice/checkout.html", "practice/checkout.js", "practice/checkout.css",
     ...Object.values(manifest.icons)];
   assert.deepEqual(entries.toSorted(), expected.toSorted());

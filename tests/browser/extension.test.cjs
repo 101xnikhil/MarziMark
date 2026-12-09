@@ -18,7 +18,7 @@ const practiceAssets = new Map([
 const note = '[data-marzimark-note="1"]';
 const temp = realpathSync(mkdtempSync(path.join(os.tmpdir(), "marzimark-e2e-")));
 const unpacked = path.join(temp, "extension");
-let context, server, base, controls, shop, browserSession, extensionId, shopTarget;
+let context, server, base, controls, shop, welcome, browserSession, extensionId, shopTarget;
 const errors = [];
 
 before(async () => {
@@ -51,7 +51,9 @@ before(async () => {
   browserSession = await context.browser().newBrowserCDPSession();
   const tabs = await browserSession.send("Target.getTargets", { filter: [{ type: "tab" }] });
   shopTarget = tabs.targetInfos[0].targetId;
+  const firstInstallTab = context.waitForEvent("page");
   extensionId = (await browserSession.send("Extensions.loadUnpacked", { path: unpacked })).id;
+  welcome = await firstInstallTab;
   controls = await context.newPage();
   await controls.goto("chrome-extension://" + extensionId + "/popup.html");
   await shop.bringToFront();
@@ -99,6 +101,16 @@ async function scanReport() {
   await controls.waitForFunction(() => !document.querySelector("#scan").disabled);
   return controls.locator("#status").textContent();
 }
+
+test("first install opens an interactive practice checkout with toolbar instructions", async () => {
+  await welcome.waitForURL("chrome-extension://" + extensionId + "/practice/checkout.html");
+  await welcome.waitForSelector(note);
+  assert.equal(await welcome.locator(note).count(), 2);
+  assert.equal(await welcome.getByRole("heading", { name: "Scan your own checkout" }).count(), 1);
+  await welcome.getByRole("checkbox", { name: /gift wrap/ }).uncheck();
+  assert.equal(await welcome.locator("#order-total").textContent(), "₹1,999");
+  await welcome.close();
+});
 
 test("toolbar starts the detector on an already-open checkout and preserves the page", async () => {
   await shop.locator("#protection").evaluate(box => { box.dataset.visit = "before-install"; });
@@ -341,7 +353,7 @@ test("a restricted browser page offers recovery and the next web page scans norm
   await go("/practice");
   await countNotes(2);
   assert.equal(await scanReport(), "2 signals found");
-  assert.equal(await controls.locator("#practice").isVisible(), false);
+  assert.ok(await controls.locator("#practice").isVisible());
 });
 
 test("the protected-page action opens a local practice checkout with a working report", async () => {
@@ -358,6 +370,7 @@ test("the protected-page action opens a local practice checkout with a working r
     await example.waitForFunction(selector => document.querySelectorAll(selector).length === 2, note);
     assert.equal(await scanReport(), "2 signals found");
     assert.equal(await controls.locator("#site").textContent(), "Practice checkout");
+    assert.ok(await controls.locator("#practice").isHidden());
     assert.equal(await example.locator("#order-total").textContent(), "₹2,048");
     await example.getByRole("checkbox", { name: /gift wrap/ }).uncheck();
     assert.equal(await example.locator("#order-total").textContent(), "₹1,999");
